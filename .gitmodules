@@ -1,0 +1,7 @@
+[submodule "luau-lsp"]
+	path = luau-lsp
+	url = https://github.com/gaymeowing/luau-lsp.git
+[submodule "fluid"]
+	path = fluid
+	url = https://github.com/gaymeowing/fluid.git
+	branch = merged
