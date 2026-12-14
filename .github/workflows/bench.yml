@@ -14,14 +14,20 @@ permissions:
 
 jobs:
   bench:
-    runs-on: ubuntu-latest
+    # every machine makes its own section of the results, so one failing doesn't stop the other
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      # bench.luau measures with GNU time
+      # bench.luau measures with time, which Linux only has as a package
       - name: Install dependencies
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y time
 
       # installs lute, which rokit.toml pins
@@ -33,8 +39,31 @@ jobs:
       - name: Run benchmarks
         run: lute run bench.luau -m -n 5 > results.md
 
+      - name: Report
+        run: lute run report.luau results.md > section.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: section-${{ matrix.os }}
+          path: section.md
+
+  readme:
+    needs: bench
+    # adds the sections of the machines that finished, even if one didn't
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: CompeyDev/setup-rokit@v0.1.2
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: section-*
+          path: sections
+
       - name: Add the results to the README
-        run: lute run update_readme.luau results.md
+        run: lute run update_readme.luau sections/*/section.md
 
       - uses: peter-evans/create-pull-request@v7
         with:

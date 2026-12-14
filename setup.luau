@@ -40,18 +40,22 @@ local function readFile(file: string): string?
 end
 
 local function build(dir: string)
-	run({ "cmake", "-S", dir, "-B", `{dir}/build`, "-DCMAKE_BUILD_TYPE=Release" })
+	-- Warnings aren't errors, as compilers luau-lsp isn't tested with warn about code it doesn't change, like GCC's fortified headers do
+	run({ "cmake", "-S", dir, "-B", `{dir}/build`, "-DCMAKE_BUILD_TYPE=Release", "-DLSP_WERROR=OFF" })
 
 	local result = process.run({ "cmake", "--build", `{dir}/build`, "--target", "Luau.LanguageServer.CLI", `-j{JOBS}` })
+	local lines = string.split(result.stdout .. result.stderr, "\n")
 
-	for _, line in string.split(result.stdout .. result.stderr, "\n") do
-		if string.find(line, "error") or string.find(line, "warning: unused") then
-			print(line)
-		end
+	if not result.ok or not fs.exists(`{dir}/build/luau-lsp`) then
+		-- The end of the output has the error along with the file and function it's in
+		print(table.concat(lines, "\n", math.max(1, #lines - 60)))
+		error(`failed to build {dir}/build/luau-lsp`)
 	end
 
-	if not fs.exists(`{dir}/build/luau-lsp`) then
-		error(`failed to build {dir}/build/luau-lsp`)
+	for _, line in lines do
+		if string.find(line, "warning: unused") then
+			print(line)
+		end
 	end
 end
 
