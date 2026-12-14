@@ -1,0 +1,154 @@
+-- Builds the luau-lsp binaries being compared and creates the benchmark projects under work/.
+--
+-- usage: lute run setup.luau
+--
+-- actual types is the extern/luau-lsp submodule as is, and the other builds are exports of luau-lsp with luau swapped to another commit,
+-- which builds.luau pins
+--
+-- The Fluid project is an export of the extern/fluid submodule with 12 copies each of benches/hydrate.luau and benches/styling.luau, so
+-- a run checks enough type function calls to time. Exporting keeps the submodules clean.
+--
+-- The utilities workload is 24 copies of benches/utilities.luau, which applies documented types to utility type functions that mutate
+-- their arguments, as user code tends to write them.
+local fs = require("@std/fs")
+local path = require("@std/path")
+local process = require("@std/process")
+local system = require("@lute/system")
+
+local HERE = path.dirname(path.format(path.resolve(process.args[1])))
+local W = `{HERE}/work`
+local LSP = `{HERE}/extern/luau-lsp`
+local JOBS = tostring(system.threadCount())
+
+local builds = require("./builds")
+
+-- Runs a command, stopping the setup if it fails
+local function run(args: { string }, cwd: string?): process.ProcessResult
+	local result = process.run(args, { cwd = cwd })
+
+	if not result.ok then
+		print(result.stdout)
+		print(result.stderr)
+		error(`{table.concat(args, " ")} failed with exit code {result.exitcode}`)
+	end
+
+	return result
+end
+
+local function readFile(file: string): string?
+	return if fs.exists(file) then fs.readFileToString(file) else nil
+end
+
+local function build(dir: string)
+	run({ "cmake", "-S", dir, "-B", `{dir}/build`, "-DCMAKE_BUILD_TYPE=Release" })
+
+	local result = process.run({ "cmake", "--build", `{dir}/build`, "--target", "Luau.LanguageServer.CLI", `-j{JOBS}` })
+
+	for _, line in string.split(result.stdout .. result.stderr, "\n") do
+		if string.find(line, "error") or string.find(line, "warning: unused") then
+			print(line)
+		end
+	end
+
+	if not fs.exists(`{dir}/build/luau-lsp`) then
+		error(`failed to build {dir}/build/luau-lsp`)
+	end
+end
+
+-- Fetches a commit the clone doesn't have, as the submodules may be shallow or only have the branch they pin
+local function need(repository: string, commit: string)
+	if not process.run({ "git", "-C", repository, "cat-file", "-e", `{commit}^\{commit}` }).ok then
+		run({ "git", "-C", repository, "fetch", "-q", "origin", commit })
+	end
+end
+
+-- Exports a commit of a repository into a directory, which git can only do through an archive
+local function export(repository: string, commit: string, destination: string)
+	local archive = `{W}/export.tar`
+	run({ "git", "-C", repository, "archive", "--output", archive, commit })
+	run({ "tar", "-xf", archive, "-C", destination })
+	fs.remove(archive)
+end
+
+local function recreateDirectory(dir: string)
+	if fs.exists(dir) then
+		fs.removeDirectory(dir, { recursive = true })
+	end
+
+	fs.createDirectory(dir, { makeParents = true })
+end
+
+run({ "git", "-C", HERE, "submodule", "update", "--init", "--recursive" })
+fs.createDirectory(W, { makeParents = true })
+
+build(LSP)
+
+for _, variant in builds.variants do
+	local name, lsp, luau = variant.name, variant.lsp, variant.luau.commit
+	local dir = `{W}/lsp-{name}`
+	local commits = `{lsp} {luau}\n`
+
+	-- re-exporting would touch every file and force a full rebuild, so only export when the commits change
+	if readFile(`{dir}/.commits`) ~= commits then
+		need(LSP, lsp)
+		need(`{LSP}/luau`, luau)
+		recreateDirectory(dir)
+		fs.createDirectory(`{dir}/luau`)
+		export(LSP, lsp, dir)
+		export(`{LSP}/luau`, luau, `{dir}/luau`)
+		fs.writeStringToFile(`{dir}/.commits`, commits)
+	end
+
+	build(dir)
+end
+
+recreateDirectory(`{W}/fluid`)
+export(`{HERE}/extern/fluid`, "HEAD", `{W}/fluid`)
+
+fs.createDirectory(`{W}/fluid/bench/hydrate`, { makeParents = true })
+fs.createDirectory(`{W}/fluid/bench/styling`, { makeParents = true })
+
+for i = 1, 12 do
+	fs.copy(`{HERE}/benches/hydrate.luau`, `{W}/fluid/bench/hydrate/hydrate_{i}.luau`)
+	fs.copy(`{HERE}/benches/styling.luau`, `{W}/fluid/bench/styling/styling_{i}.luau`)
+end
+
+recreateDirectory(`{W}/utilities`)
+
+for i = 1, 24 do
+	fs.copy(`{HERE}/benches/utilities.luau`, `{W}/utilities/utilities_{i}.luau`)
+end
+
+-- Every build should report the same diagnostics
+local function countDiagnostics(bin: string, cwd: string, args: { string }, prefix: string): number
+	local result = process.run({ bin, "analyze", table.unpack(args) }, { cwd = cwd })
+	local count = 0
+
+	for _, line in string.split(result.stdout .. result.stderr, "\n") do
+		if string.sub(line, 1, #prefix) == prefix then
+			count += 1
+		end
+	end
+
+	return count
+end
+
+local bins = { `{LSP}/build/luau-lsp` }
+for _, variant in builds.variants do
+	table.insert(bins, `{W}/lsp-{variant.name}/build/luau-lsp`)
+end
+
+local roblox = { "--platform=roblox", `--definitions=@roblox={LSP}/scripts/globalTypes.d.luau` }
+
+for _, bin in bins do
+	local name = string.sub(bin, #HERE + 2)
+
+	for _, workload in { { "hydrate", "bench/hydrate" }, { "styling", "bench/styling" } } do
+		local dir = workload[2]
+		local count = countDiagnostics(bin, `{W}/fluid`, { roblox[1], roblox[2], dir }, dir)
+		print(`{name} {workload[1]}: {count} diagnostics in {dir}`)
+	end
+
+	local count = countDiagnostics(bin, `{W}/utilities`, { "--platform=standard", "." }, "utilities_")
+	print(`{name} utilities: {count} diagnostics`)
+end

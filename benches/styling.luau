@@ -3,7 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage") :: ReplicatedStor
 
 local fluid = require("@src")
 
-local dark = fluid.style_sheet("Dark", ReplicatedStorage):tokens({
+local dark = fluid.style_sheet("Dark", ReplicatedStorage):tokens {
 	Primary = Color3.fromRGB(208, 188, 255),
 	PrimaryHover = Color3.fromRGB(193, 172, 241),
 	PrimaryPressed = Color3.fromRGB(178, 156, 228),
@@ -15,9 +15,9 @@ local dark = fluid.style_sheet("Dark", ReplicatedStorage):tokens({
 	Outline = Color3.fromRGB(147, 143, 153),
 	Error = Color3.fromRGB(242, 184, 181),
 	Success = Color3.fromRGB(150, 220, 150),
-})
+}
 
-local light = fluid.style_sheet("Light", ReplicatedStorage):tokens({
+local light = fluid.style_sheet("Light", ReplicatedStorage):tokens {
 	Primary = Color3.fromRGB(103, 80, 164),
 	PrimaryHover = Color3.fromRGB(118, 98, 173),
 	PrimaryPressed = Color3.fromRGB(88, 66, 150),
@@ -29,50 +29,50 @@ local light = fluid.style_sheet("Light", ReplicatedStorage):tokens({
 	Outline = Color3.fromRGB(121, 116, 126),
 	Error = Color3.fromRGB(179, 38, 30),
 	Success = Color3.fromRGB(40, 140, 60),
-})
+}
 
-local high_contrast = fluid.style_sheet("HighContrast", ReplicatedStorage):derive(dark):tokens({
+local high_contrast = fluid.style_sheet("HighContrast", ReplicatedStorage):derive(dark):tokens {
 	Outline = Color3.new(1, 1, 1),
 	OnSurface = Color3.new(1, 1, 1),
 	StrokeWidth = 2,
-})
+}
 
 local typography = fluid.style_sheet("Typography", ReplicatedStorage)
-	:tokens({
-		Body = Font.fromEnum(Enum.Font.Gotham),
-		Heading = Font.fromEnum(Enum.Font.GothamBold),
+	:tokens {
+		Body = Font.fromEnum(Enum.Font.BuilderSans),
+		Heading = Font.fromEnum(Enum.Font.BuilderSansBold),
 		Mono = Font.fromEnum(Enum.Font.Code),
 		BodySize = 14,
 		LabelSize = 12,
 		TitleSize = 20,
 		DisplaySize = 32,
-	})
-	:rule("TextLabel")({
+	}
+	:rule "TextLabel" {
 		FontFace = "$Body",
 		TextSize = "$BodySize",
 		BackgroundTransparency = 1,
 		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-	:rule("TextLabel.title")({
+	}
+	:rule "TextLabel.title" {
 		FontFace = "$Heading",
 		TextSize = "$TitleSize",
-	})
-	:rule("TextLabel.display")({
+	}
+	:rule "TextLabel.display" {
 		FontFace = "$Heading",
 		TextSize = "$DisplaySize",
-	})
-	:rule("TextLabel.caption, TextLabel.label")({
+	}
+	:rule "TextLabel.caption, TextLabel.label" {
 		TextSize = "$LabelSize",
 		TextTransparency = 0.3,
-	})
-	:rule("TextBox, TextLabel.code")({
+	}
+	:rule "TextBox, TextLabel.code" {
 		FontFace = "$Mono",
-	})
+	}
 
 local base = fluid.style_sheet("Main", ReplicatedStorage)
 	:derive(dark)
 	:derive(typography)
-	:tokens({
+	:tokens {
 		Radius = UDim.new(0, 8),
 		RadiusLarge = UDim.new(0, 16),
 		RadiusFull = UDim.new(1, 0),
@@ -80,65 +80,65 @@ local base = fluid.style_sheet("Main", ReplicatedStorage)
 		SpacingLarge = UDim.new(0, 16),
 		Fade = TweenInfo.new(0.15),
 		Slide = TweenInfo.new(0.25, Enum.EasingStyle.Quint),
-	})
-	:query("Wide")({
+	}
+	:query "Wide" {
 		MinSize = Vector2.new(800, 0),
-	})
-	:query("Narrow")({
+	}
+	:query "Narrow" {
 		MaxSize = Vector2.new(500, 10000),
-	})
-	:query("Tall")({
+	}
+	:query "Tall" {
 		AspectRatioRange = NumberRange.new(0, 0.75),
-	})
+	}
 
 -- pseudo-instances are made from the base sheet, as the sheet can't refer to itself while it's being defined
 local sheet = base
-	:rule("Frame.surface")({
+	:rule "Frame.surface" {
 		BackgroundColor3 = "$Surface",
 		BorderSizePixel = 0,
-		base:pseudo("UICorner")({
+		base:pseudo "UICorner" {
 			CornerRadius = "$RadiusLarge",
-		}),
-		base:pseudo("UIPadding")({
+		},
+		base:pseudo "UIPadding" {
 			PaddingLeft = "$SpacingLarge",
 			PaddingRight = "$SpacingLarge",
 			PaddingTop = "$SpacingLarge",
 			PaddingBottom = "$SpacingLarge",
-		}),
-		base:pseudo("UIStroke")({
+		},
+		base:pseudo "UIStroke" {
 			Color = "$Outline",
 			Thickness = 1,
-			base:pseudo("UIGradient")({
+			base:pseudo "UIGradient" {
 				Rotation = 90,
 				Transparency = NumberSequence.new(0, 0.5),
-			}),
-		}),
+			},
+		},
 		_queries = {
 			Narrow = {
 				BackgroundTransparency = 0,
 			},
 		},
-	})
-	:rule("Frame.surface > Frame.row")({
+	}
+	:rule "Frame.surface > Frame.row" {
 		BackgroundTransparency = 1,
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Size = UDim2.fromScale(1, 0),
-		base:pseudo("UIListLayout")({
+		base:pseudo "UIListLayout" {
 			FillDirection = Enum.FillDirection.Horizontal,
 			Padding = "$Spacing",
 			VerticalAlignment = Enum.VerticalAlignment.Center,
-		}),
-	})
-	:rule("Frame.surface > Frame.column")({
+		},
+	}
+	:rule "Frame.surface > Frame.column" {
 		BackgroundTransparency = 1,
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Size = UDim2.fromScale(1, 0),
-		base:pseudo("UIListLayout")({
+		base:pseudo "UIListLayout" {
 			FillDirection = Enum.FillDirection.Vertical,
 			Padding = "$Spacing",
-		}),
-	})
-	:rule("TextButton.primary")({
+		},
+	}
+	:rule "TextButton.primary" {
 		BackgroundColor3 = "$Primary",
 		TextColor3 = "$OnPrimary",
 		AutoButtonColor = false,
@@ -152,133 +152,133 @@ local sheet = base
 			PreferredInputTouch = { TextSize = 24, Size = UDim2.fromOffset(180, 56) },
 			ViewportDisplaySizeSmall = { Size = UDim2.new(1, 0, 0, 48) },
 		},
-		base:pseudo("UICorner")({
+		base:pseudo "UICorner" {
 			CornerRadius = "$Radius",
-		}),
-	})
-	:rule("TextButton.primary:Hover")({
+		},
+	}
+	:rule "TextButton.primary:Hover" {
 		BackgroundColor3 = "$PrimaryHover",
 		_priority = 1,
-	})
-	:rule("TextButton.primary:Press")({
+	}
+	:rule "TextButton.primary:Press" {
 		BackgroundColor3 = "$PrimaryPressed",
 		_priority = 2,
-	})
-	:rule("TextButton.secondary")({
+	}
+	:rule "TextButton.secondary" {
 		BackgroundColor3 = "$SurfaceVariant",
 		TextColor3 = "$OnSurfaceVariant",
 		AutoButtonColor = false,
 		Size = UDim2.fromOffset(140, 40),
-		base:pseudo("UICorner")({
+		base:pseudo "UICorner" {
 			CornerRadius = "$Radius",
-		}),
-		base:pseudo("UIStroke")({
+		},
+		base:pseudo "UIStroke" {
 			Color = "$Outline",
 			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		}),
-	})
-	:rule("TextButton.secondary:Hover, TextButton.secondary:Press")({
+		},
+	}
+	:rule "TextButton.secondary:Hover, TextButton.secondary:Press" {
 		BackgroundTransparency = 0.2,
-	})
-	:rule("TextButton.danger")({
+	}
+	:rule "TextButton.danger" {
 		BackgroundColor3 = "$Error",
 		TextColor3 = "$OnPrimary",
-	})
-	:rule("ImageButton.icon")({
+	}
+	:rule "ImageButton.icon" {
 		BackgroundTransparency = 1,
 		ImageColor3 = "$OnSurfaceVariant",
 		Size = UDim2.fromOffset(32, 32),
 		_transitions = {
 			ImageColor3 = "$Fade",
 		},
-	})
-	:rule("ImageButton.icon:Hover")({
+	}
+	:rule "ImageButton.icon:Hover" {
 		ImageColor3 = "$OnSurface",
-	})
-	:rule("TextBox.input")({
+	}
+	:rule "TextBox.input" {
 		BackgroundColor3 = "$SurfaceVariant",
 		TextColor3 = "$OnSurface",
 		PlaceholderColor3 = "$OnSurfaceVariant",
 		ClearTextOnFocus = false,
 		Size = UDim2.new(1, 0, 0, 36),
-		base:pseudo("UICorner")({
+		base:pseudo "UICorner" {
 			CornerRadius = "$Radius",
-		}),
-		base:pseudo("UIPadding")({
+		},
+		base:pseudo "UIPadding" {
 			PaddingLeft = "$Spacing",
 			PaddingRight = "$Spacing",
-		}),
-	})
-	:rule("ScrollingFrame.list")({
+		},
+	}
+	:rule "ScrollingFrame.list" {
 		BackgroundTransparency = 1,
 		ScrollBarThickness = 4,
 		ScrollBarImageColor3 = "$Outline",
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),
-		base:pseudo("UIListLayout")({
+		base:pseudo "UIListLayout" {
 			Padding = "$Spacing",
 			SortOrder = Enum.SortOrder.LayoutOrder,
-		}),
-	})
-	:rule("ScrollingFrame.grid")({
+		},
+	}
+	:rule "ScrollingFrame.grid" {
 		BackgroundTransparency = 1,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		base:pseudo("UIGridLayout")({
+		base:pseudo "UIGridLayout" {
 			CellSize = UDim2.fromOffset(160, 220),
 			CellPadding = UDim2.fromOffset(8, 8),
-			base:pseudo("UIAspectRatioConstraint")({
+			base:pseudo "UIAspectRatioConstraint" {
 				AspectRatio = 0.75,
-			}),
-		}),
+			},
+		},
 		_queries = {
 			Narrow = {
 				ScrollBarThickness = 0,
 			},
 		},
-	})
-	:rule("ScrollingFrame.grid >> Frame.card")({
+	}
+	:rule "ScrollingFrame.grid >> Frame.card" {
 		BackgroundColor3 = "$SurfaceVariant",
-		base:pseudo("UICorner")({
+		base:pseudo "UICorner" {
 			CornerRadius = "$RadiusLarge",
-		}),
-	})
-	:rule("#Header")({
+		},
+	}
+	:rule "#Header" {
 		Size = UDim2.new(1, 0, 0, 64),
 		BackgroundColor3 = "$Surface",
-	})
-	:rule("#Header > TextLabel.title")({
+	}
+	:rule "#Header > TextLabel.title" {
 		TextColor3 = "$OnSurface",
-	})
-	:rule(".chip")({
+	}
+	:rule ".chip" {
 		BackgroundColor3 = "$SurfaceVariant",
 		AutomaticSize = Enum.AutomaticSize.X,
 		Size = UDim2.fromOffset(0, 28),
-		base:pseudo("UICorner")({
+		base:pseudo "UICorner" {
 			CornerRadius = "$RadiusFull",
-		}),
-	})
-	:rule(".chip:Hover")({
+		},
+	}
+	:rule ".chip:Hover" {
 		BackgroundColor3 = "$Outline",
-	})
-	:rule("@Wide Frame.sidebar")({
+	}
+	:rule "@Wide Frame.sidebar" {
 		Visible = true,
 		Size = UDim2.new(0, 280, 1, 0),
-	})
-	:rule("@Narrow Frame.sidebar")({
+	}
+	:rule "@Narrow Frame.sidebar" {
 		Visible = false,
-	})
-	:rule("ImageLabel.avatar")({
+	}
+	:rule "ImageLabel.avatar" {
 		BackgroundColor3 = "$SurfaceVariant",
 		Size = UDim2.fromOffset(40, 40),
-		base:pseudo("UICorner")({
+		base:pseudo "UICorner" {
 			CornerRadius = "$RadiusFull",
-		}),
-		base:pseudo("UIStroke")({
+		},
+		base:pseudo "UIStroke" {
 			Color = "$Primary",
 			Thickness = 2,
-		}),
-	})
-	:rule("CanvasGroup.modal")({
+		},
+	}
+	:rule "CanvasGroup.modal" {
 		BackgroundColor3 = "$Surface",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -293,92 +293,92 @@ local sheet = base
 				},
 			},
 		},
-	})
-	:rule("TextLabel.status-success")({
+	}
+	:rule "TextLabel.status-success" {
 		TextColor3 = "$Success",
-	})
-	:rule("TextLabel.status-error")({
+	}
+	:rule "TextLabel.status-error" {
 		TextColor3 = "$Error",
-	})
+	}
 
 local function chip(text: string)
-	return fluid.create("TextButton")({
+	return fluid.create "TextButton" {
 		Text = text,
-		sheet:tags({ "chip" }),
-	})
+		sheet:tags { "chip" },
+	}
 end
 
 local function card(title: string, price: number)
-	return fluid.create("Frame")({
+	return fluid.create "Frame" {
 		Name = title,
-		sheet:tags({ "card" }),
+		sheet:tags { "card" },
 
-		fluid.create("ImageLabel")({
+		fluid.create "ImageLabel" {
 			Image = "rbxassetid://0",
 			Size = UDim2.new(1, 0, 0, 120),
-		}),
-		fluid.create("TextLabel")({
+		},
+		fluid.create "TextLabel" {
 			Text = title,
-			typography:tags({ "title" }),
-		}),
-		fluid.create("TextLabel")({
+			typography:tags { "title" },
+		},
+		fluid.create "TextLabel" {
 			Text = `{price} coins`,
-			sheet:tags({ "caption" }),
-		}),
-		fluid.create("TextButton")({
+			sheet:tags { "caption" },
+		},
+		fluid.create "TextButton" {
 			Text = "Buy",
-			sheet:tags({ "primary" }),
-		}),
-	})
+			sheet:tags { "primary" },
+		},
+	}
 end
 
 local dark_mode = true
 
 return function()
 	return fluid.root(function()
-		return fluid.create("ScreenGui")({
+		return fluid.create "ScreenGui" {
 			Name = "Styled",
 			Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
 			sheet:link(),
 
-			fluid.create("Frame")({
+			fluid.create "Frame" {
 				Name = "Header",
-				fluid.create("TextLabel")({
+				fluid.create "TextLabel" {
 					Text = "Store",
-					sheet:tags({ "title" }),
-				}),
-				fluid.create("ImageLabel")({
+					sheet:tags { "title" },
+				},
+				fluid.create "ImageLabel" {
 					Image = "rbxassetid://0",
-					sheet:tags({ "avatar" }),
-				}),
-			}),
+					sheet:tags { "avatar" },
+				},
+			},
 
-			fluid.create("Frame")({
-				sheet:tags({ "surface" }),
+			fluid.create "Frame" {
+				sheet:tags { "surface" },
 
-				fluid.create("Frame")({
-					sheet:tags({ "row" }),
+				fluid.create "Frame" {
+					sheet:tags { "row" },
 					chip("All"),
 					chip("Weapons"),
 					chip("Armor"),
 					chip("Potions"),
-				}),
+				},
 
-				fluid.create("ScrollingFrame")({
-					sheet:tags({ "grid" }),
+				fluid.create "ScrollingFrame" {
+					sheet:tags { "grid" },
 					card("Sword", 100),
 					card("Shield", 150),
 					card("Potion", 25),
-				}),
+				},
 
-				fluid.create("TextBox")({
+				fluid.create "TextBox" {
 					PlaceholderText = "Search",
-					sheet:tags({ "input" }),
-				}),
+					sheet:tags { "input" },
+				},
 
-				fluid.create("TextButton")({
+				fluid.create "TextButton" {
 					Text = "Toggle theme",
-					sheet:tags({ "secondary" }),
+					sheet:tags { "secondary" },
 					Activated = function()
 						if dark_mode then
 							sheet:underive(dark):derive(light)
@@ -387,16 +387,16 @@ return function()
 						end
 						dark_mode = not dark_mode
 					end,
-				}),
+				},
 
-				fluid.create("TextButton")({
+				fluid.create "TextButton" {
 					Text = "High contrast",
-					sheet:tags({ "secondary" }),
+					sheet:tags { "secondary" },
 					Activated = function()
 						sheet:underive(dark):underive(light):derive(high_contrast)
 					end,
-				}),
-			}),
-		})
+				},
+			},
+		}
 	end)
 end

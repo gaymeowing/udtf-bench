@@ -1,0 +1,9 @@
+return {
+	languageMode = "strict",
+	aliases = {
+  		transform = "@std/commands/transform/types",
+		lute = "~/.lute/typedefs/1.0.1/lute",
+        std = "~/.lute/typedefs/1.0.1/std",
+        lint = "@std/commands/lint/types"
+	}
+}

@@ -1,0 +1,46 @@
+name: Benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    # the results PR only changes the README, so merging it doesn't start another run
+    paths-ignore:
+      - README.md
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # bench.luau measures with GNU time
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y time
+
+      # installs lute, which rokit.toml pins
+      - uses: CompeyDev/setup-rokit@v0.1.2
+
+      - name: Setup
+        run: lute run setup.luau
+
+      - name: Run benchmarks
+        run: lute run bench.luau -m -n 5 > results.md
+
+      - name: Add the results to the README
+        run: lute run update_readme.luau results.md
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: benchmark-results
+          add-paths: README.md
+          commit-message: Update benchmark results
+          title: Update benchmark results
+          body: Benchmark results from ${{ github.sha }}.
+          delete-branch: true
