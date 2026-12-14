@@ -45,6 +45,32 @@ local function operatingSystem(): string
 	return system.os
 end
 
+-- Names of the compilers CMake detects, by the id it gives them
+local COMPILER_NAMES = { AppleClang = "Apple Clang", Clang = "Clang", GNU = "GCC", MSVC = "MSVC" }
+
+-- Returns the compiler CMake built actual types with, as c++ --version names itself after the c++ command on Linux instead of GCC
+local function compiler(): string
+	local cmakeFiles = `{HERE}/extern/luau-lsp/build/CMakeFiles`
+
+	if fs.exists(cmakeFiles) then
+		for _, entry in fs.listDirectory(cmakeFiles) do
+			local file = `{cmakeFiles}/{entry.name}/CMakeCXXCompiler.cmake`
+
+			if fs.exists(file) then
+				local contents = fs.readFileToString(file)
+				local id = string.match(contents, 'set%(CMAKE_CXX_COMPILER_ID "([^"]*)"%)')
+				local version = string.match(contents, 'set%(CMAKE_CXX_COMPILER_VERSION "([^"]*)"%)')
+
+				if id and version then
+					return `{COMPILER_NAMES[id] or id} {version}`
+				end
+			end
+		end
+	end
+
+	return output({ "c++", "--version" }) or "unknown"
+end
+
 local cpus = system.cpus()
 local cpu = if #cpus > 0 then `{cpus[1].model}, {#cpus} logical cores` else `{system.threadCount()} logical cores`
 
@@ -63,7 +89,7 @@ local lines = {
 	`- **OS**: {osName} ({system.arch})`,
 	`- **CPU**: {cpu}`,
 	`- **Memory**: {gigabytes} GB`,
-	`- **Compiler**: {output({ "c++", "--version" }) or "unknown"}`,
+	`- **Compiler**: {compiler()}`,
 	"- **Commits**:",
 	`  - actual types: {link(builds.actualTypes.luau, revision("extern/luau-lsp/luau"))}`,
 }

@@ -21,7 +21,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -31,7 +31,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y time
 
       # installs lute, which rokit.toml pins
-      - uses: CompeyDev/setup-rokit@v0.1.2
+      - uses: CompeyDev/setup-rokit@v0.2.1
 
       - name: Setup
         run: lute run setup.luau
@@ -42,7 +42,7 @@ jobs:
       - name: Report
         run: lute run report.luau results.md > section.md
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: section-${{ matrix.os }}
           path: section.md
@@ -53,11 +53,11 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: CompeyDev/setup-rokit@v0.1.2
+      - uses: CompeyDev/setup-rokit@v0.2.1
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: section-*
           path: sections
@@ -65,7 +65,7 @@ jobs:
       - name: Add the results to the README
         run: lute run update_readme.luau sections/*/section.md
 
-      - uses: peter-evans/create-pull-request@v7
+      - uses: peter-evans/create-pull-request@v8
         with:
           branch: benchmark-results
           add-paths: README.md
