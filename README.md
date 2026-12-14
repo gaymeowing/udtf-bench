@@ -24,8 +24,6 @@ lute run setup.luau
 lute run bench.luau
 ```
 
-Other configurations can be passed as `name=[binary][,luau-lsp args]`, e.g. `lute run bench.luau off=,--flag:LuauUdtfUseSolverTypes=false on=`.
-
 ## Results
 
 <!-- results:start -->
