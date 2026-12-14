@@ -77,8 +77,8 @@ Ran with:
 - **CPU**: Apple M4, 10 logical cores
 - **Memory**: 16 GB
 - **Compiler**: Apple clang version 21.0.0 (clang-2100.4.1.1)
-- **Configs**:
-  - actual types: [use-actual-types-instead-of-TypeFunctionTypes-in-user-defined-type-functions](https://github.com/gaymeowing/luau/tree/use-actual-types-instead-of-TypeFunctionTypes-in-user-defined-type-functions) at [`958ccbcd`](https://github.com/gaymeowing/luau/commit/958ccbcd2121b357ea56a9ad87e716100f611e0b)
+- **Commits**:
+  - actual types: [use-actual-types-instead-of-TypeFunctionTypes-in-user-defined-type-functions](https://github.com/gaymeowing/luau/tree/use-actual-types-instead-of-TypeFunctionTypes-in-user-defined-type-functions) at [`c5a2e4e1`](https://github.com/gaymeowing/luau/commit/c5a2e4e13b2913637cc3a674aa40093347f3da8e)
   - upstream: [0.748](https://github.com/luau-lang/luau/tree/0.748) at [`3d91c9d5`](https://github.com/luau-lang/luau/commit/3d91c9d5c280c95bfc4be63aac46012cf861d394)
   - reuse: [reuse-type-instance-userdatas](https://github.com/gaymeowing/luau/tree/reuse-type-instance-userdatas) at [`19c8db65`](https://github.com/gaymeowing/luau/commit/19c8db65511106ac703f849fb5fb381969ee0d66)
 <!-- results:end -->
