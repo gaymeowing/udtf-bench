@@ -12,6 +12,12 @@ permissions:
   contents: write
   pull-requests: write
 
+# a newer push replaces a run that's still going, as its results would be of an older commit, and its results branch would carry that
+# commit's workflow, which the workflow's token isn't allowed to push
+concurrency:
+  group: benchmark
+  cancel-in-progress: true
+
 jobs:
   bench:
     # every machine makes its own section of the results, so one failing doesn't stop the other
@@ -32,6 +38,21 @@ jobs:
 
       # installs lute, which rokit.toml pins
       - uses: CompeyDev/setup-rokit@v0.2.1
+
+      # every build is exported from these commits, so the cached builds are only redone when one changes
+      - name: Find the build commits
+        id: commits
+        shell: bash
+        run: |
+          echo "lsp=$(git rev-parse HEAD:extern/luau-lsp)" >> "$GITHUB_OUTPUT"
+          echo "luau=$(git -C extern/luau-lsp rev-parse HEAD:luau)" >> "$GITHUB_OUTPUT"
+
+      # a build is cached under its commits, and any older one is restored so setup only rebuilds the builds whose commits changed
+      - uses: actions/cache@v6
+        with:
+          path: work/lsp-*
+          key: builds-${{ runner.os }}-${{ hashFiles('builds.luau') }}-${{ steps.commits.outputs.lsp }}-${{ steps.commits.outputs.luau }}
+          restore-keys: builds-${{ runner.os }}-
 
       - name: Setup
         run: lute run setup.luau

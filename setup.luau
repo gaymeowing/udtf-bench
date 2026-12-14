@@ -2,8 +2,8 @@
 --
 -- usage: lute run setup.luau
 --
--- actual types is the extern/luau-lsp submodule as is, and the other builds are exports of luau-lsp with luau swapped to another commit,
--- which builds.luau pins
+-- Every build is an export of luau-lsp and luau: actual types is the commits the extern/luau-lsp submodule pins, and the other builds are
+-- the commits builds.luau pins. Exported files keep their commit's time, so a build CI restores from its cache only redoes what changed.
 --
 -- The Fluid project is an export of the extern/fluid submodule with 12 copies each of benches/hydrate.luau and benches/styling.luau, so
 -- a run checks enough type function calls to time. Exporting keeps the submodules clean.
@@ -19,6 +19,7 @@ local HERE = path.dirname(path.format(path.resolve(process.args[1])))
 local W = `{HERE}/work`
 local LSP = `{HERE}/extern/luau-lsp`
 local JOBS = tostring(system.threadCount())
+local CI = process.env.GITHUB_ACTIONS == "true"
 
 local builds = require("./builds")
 
@@ -43,7 +44,18 @@ local function build(dir: string)
 	-- Warnings aren't errors, as compilers luau-lsp isn't tested with warn about code it doesn't change, like GCC's fortified headers do
 	run({ "cmake", "-S", dir, "-B", `{dir}/build`, "-DCMAKE_BUILD_TYPE=Release", "-DLSP_WERROR=OFF" })
 
-	local result = process.run({ "cmake", "--build", `{dir}/build`, "--target", "Luau.LanguageServer.CLI", `-j{JOBS}` })
+	local args = { "cmake", "--build", `{dir}/build`, "--target", "Luau.LanguageServer.CLI", `-j{JOBS}` }
+
+	-- Builds take long enough on CI's smaller machines to look stuck, so their output is shown as it's made there
+	if CI then
+		if not process.run(args, { stdio = "inherit" }).ok or not fs.exists(`{dir}/build/luau-lsp`) then
+			error(`failed to build {dir}/build/luau-lsp`)
+		end
+
+		return
+	end
+
+	local result = process.run(args)
 	local lines = string.split(result.stdout .. result.stderr, "\n")
 
 	if not result.ok or not fs.exists(`{dir}/build/luau-lsp`) then
@@ -85,10 +97,17 @@ end
 run({ "git", "-C", HERE, "submodule", "update", "--init", "--recursive" })
 fs.createDirectory(W, { makeParents = true })
 
-build(LSP)
+local function head(repository: string): string
+	return (string.gsub(run({ "git", "-C", repository, "rev-parse", "HEAD" }).stdout, "%s+$", ""))
+end
 
+local targets = { { name = "actual", lsp = head(LSP), luau = head(`{LSP}/luau`) } }
 for _, variant in builds.variants do
-	local name, lsp, luau = variant.name, variant.lsp, variant.luau.commit
+	table.insert(targets, { name = variant.name, lsp = variant.lsp, luau = variant.luau.commit })
+end
+
+for _, target in targets do
+	local name, lsp, luau = target.name, target.lsp, target.luau
 	local dir = `{W}/lsp-{name}`
 	local commits = `{lsp} {luau}\n`
 
@@ -137,9 +156,9 @@ local function countDiagnostics(bin: string, cwd: string, args: { string }, pref
 	return count
 end
 
-local bins = { `{LSP}/build/luau-lsp` }
-for _, variant in builds.variants do
-	table.insert(bins, `{W}/lsp-{variant.name}/build/luau-lsp`)
+local bins = {}
+for _, target in targets do
+	table.insert(bins, `{W}/lsp-{target.name}/build/luau-lsp`)
 end
 
 local roblox = { "--platform=roblox", `--definitions=@roblox={LSP}/scripts/globalTypes.d.luau` }

@@ -4,8 +4,8 @@
 --   e.g. lute run bench.luau off=,--flag:LuauUdtfUseSolverTypes=false on=
 --        lute run bench.luau base=,--flag:LuauUdtfUseSolverTypes=true variant=/path/to/luau-lsp,--flag:LuauUdtfUseSolverTypes=true
 --
--- Without configs it compares the upstream, reuse and actual types builds from setup.luau. The binary defaults to the luau-lsp
--- submodule's build, and every Luau flag is enabled unless an argument says otherwise.
+-- Without configs it compares the upstream, reuse and actual types builds from setup.luau. The binary defaults to the actual types
+-- build, and every Luau flag is enabled unless an argument says otherwise.
 -- workloads: hydrate styling utilities, plus any benches/micro/<name>.luau (default: all of them)
 -- prints user time min/median in seconds and median peak RSS in MB per workload and config, as a markdown table with -m
 local fs = require("@std/fs")
@@ -15,7 +15,7 @@ local system = require("@std/system")
 
 local HERE = path.dirname(path.format(path.resolve(process.args[1])))
 local W = `{HERE}/work`
-local DEFAULT_BIN = `{HERE}/extern/luau-lsp/build/luau-lsp`
+local DEFAULT_BIN = `{HERE}/work/lsp-actual/build/luau-lsp`
 local ROBLOX_DEFS = `{HERE}/extern/luau-lsp/scripts/globalTypes.d.luau`
 
 local runs = 5

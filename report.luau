@@ -50,7 +50,7 @@ local COMPILER_NAMES = { AppleClang = "Apple Clang", Clang = "Clang", GNU = "GCC
 
 -- Returns the compiler CMake built actual types with, as c++ --version names itself after the c++ command on Linux instead of GCC
 local function compiler(): string
-	local cmakeFiles = `{HERE}/extern/luau-lsp/build/CMakeFiles`
+	local cmakeFiles = `{HERE}/work/lsp-actual/build/CMakeFiles`
 
 	if fs.exists(cmakeFiles) then
 		for _, entry in fs.listDirectory(cmakeFiles) do

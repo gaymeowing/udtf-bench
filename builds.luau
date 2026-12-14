@@ -1,5 +1,5 @@
--- Where every build comes from. actual types is the extern/luau-lsp submodule as is, and the other builds are exports of luau-lsp
--- with luau swapped to another commit, which setup.luau builds. Repositories are on GitHub, and refs are branches or tags
+-- Where every build comes from. actual types is the commits the extern/luau-lsp submodule pins, and the other builds are luau-lsp with
+-- luau swapped to another commit, which setup.luau exports and builds. Repositories are on GitHub, and refs are branches or tags
 export type Source = {
 	repository: string,
 	ref: string,
